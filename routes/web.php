@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AuthorController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PublisherController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -29,5 +32,16 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->middleware('permission:dashboard.view')
             ->name('dashboard');
+
+        Route::middleware('permission:lookups.manage')->group(function () {
+            Route::resource('categories', CategoryController::class)->except(['create', 'show']);
+            Route::patch('categories/{id}/restore', [CategoryController::class, 'restore'])->name('categories.restore');
+
+            Route::resource('authors', AuthorController::class)->except(['create', 'show']);
+            Route::patch('authors/{id}/restore', [AuthorController::class, 'restore'])->name('authors.restore');
+
+            Route::resource('publishers', PublisherController::class)->except(['create', 'show']);
+            Route::patch('publishers/{id}/restore', [PublisherController::class, 'restore'])->name('publishers.restore');
+        });
     });
 });

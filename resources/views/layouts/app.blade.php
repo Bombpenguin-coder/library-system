@@ -25,7 +25,7 @@
                 </div>
             </div>
 
-            <nav class="flex-1 p-4 space-y-5 text-sm">
+            <nav class="flex-1 p-4 space-y-5 text-sm overflow-y-auto">
                 <div>
                     <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                         Core Modules
@@ -35,13 +35,6 @@
                            class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('dashboard') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
                             <span>Dashboard</span>
                         </a>
-
-                        @if($user->hasPermission('books.view') || $user->hasPermission('borrowers.view'))
-                            <span class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-400 cursor-default">
-                                <span>File Maintenance</span>
-                                <span class="text-[10px] uppercase tracking-wide">Next</span>
-                            </span>
-                        @endif
 
                         @if($user->hasPermission('loans.view'))
                             <span class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-400 cursor-default">
@@ -58,6 +51,44 @@
                         @endif
                     </div>
                 </div>
+
+                @if($user->hasPermission('lookups.manage') || $user->hasPermission('books.view') || $user->hasPermission('borrowers.view'))
+                    <div>
+                        <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            File Maintenance
+                        </p>
+                        <div class="space-y-1">
+                            @if($user->hasPermission('books.view'))
+                                <span class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-400 cursor-default">
+                                    <span>Books &amp; Copies</span>
+                                    <span class="text-[10px] uppercase tracking-wide">Next</span>
+                                </span>
+                            @endif
+
+                            @if($user->hasPermission('lookups.manage'))
+                                <a href="{{ route('categories.index') }}"
+                                   class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('categories.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
+                                    <span>Categories</span>
+                                </a>
+                                <a href="{{ route('authors.index') }}"
+                                   class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('authors.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
+                                    <span>Authors</span>
+                                </a>
+                                <a href="{{ route('publishers.index') }}"
+                                   class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('publishers.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
+                                    <span>Publishers</span>
+                                </a>
+                            @endif
+
+                            @if($user->hasPermission('borrowers.view'))
+                                <span class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-400 cursor-default">
+                                    <span>Borrowers</span>
+                                    <span class="text-[10px] uppercase tracking-wide">Soon</span>
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                @endif
 
                 @if($user->hasPermission('settings.manage') || $user->hasPermission('users.manage') || $user->hasPermission('audit_logs.view'))
                     <div>
@@ -97,6 +128,12 @@
             @if(session('status'))
                 <div class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                     {{ session('status') }}
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                    {{ session('error') }}
                 </div>
             @endif
 
