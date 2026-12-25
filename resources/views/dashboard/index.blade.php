@@ -78,7 +78,10 @@
                 @forelse($searchResults as $book)
                     <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div>
-                            <p class="text-sm font-semibold text-slate-900">{{ $book->title }}</p>
+                            <a href="{{ route('books.show', $book) }}"
+                                class="text-sm font-semibold text-indigo-700 hover:text-indigo-900 hover:underline">
+                                    {{ $book->title }}
+                            </a>
                             <p class="text-xs text-slate-500">
                                 {{ $book->authors->pluck('full_name')->implode(', ') ?: 'No author listed' }}
                                 @if($book->call_number) &bull; Call No: {{ $book->call_number }} @endif

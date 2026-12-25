@@ -59,10 +59,14 @@
                         </p>
                         <div class="space-y-1">
                             @if($user->hasPermission('books.view'))
-                                <span class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-400 cursor-default">
+                                <a href="{{ route('books.index') }}"
+                                class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('books.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
                                     <span>Books &amp; Copies</span>
-                                    <span class="text-[10px] uppercase tracking-wide">Next</span>
-                                </span>
+                                </a>
+                                <a href="{{ route('copies.index') }}"
+                                class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('copies.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
+                                    <span>Accession Inquiry</span>
+                                </a>
                             @endif
 
                             @if($user->hasPermission('lookups.manage'))
