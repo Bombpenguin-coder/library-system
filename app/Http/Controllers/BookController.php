@@ -68,12 +68,12 @@ class BookController extends Controller
             'categoryId',
             'materialType',
             'archived'
-        ));
+        )); 
     }
 
-    public function create(): View
+   public function create(): View
     {
-        return view('books.create', [
+        return view('books.form', [
             'categories' => Category::query()->orderBy('name')->get(),
             'publishers' => Publisher::query()->orderBy('name')->get(),
             'authors' => Author::query()->orderBy('full_name')->get(),
@@ -180,11 +180,11 @@ class BookController extends Controller
         ]);
     }
 
-    public function edit(Book $book): View
+   public function edit(Book $book): View
     {
         $book->load('authors');
 
-        return view('books.edit', [
+        return view('books.form', [
             'book' => $book,
             'selectedAuthorIds' => $book->authors->pluck('id')->all(),
             'categories' => Category::query()->orderBy('name')->get(),

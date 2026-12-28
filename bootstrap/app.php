@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'account.ready' => EnsureAccountIsReady::class,
             'permission' => CheckPermission::class,
+            'prevent.back' => \App\Http\Middleware\PreventBackHistory::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));

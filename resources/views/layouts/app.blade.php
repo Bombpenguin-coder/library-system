@@ -9,6 +9,43 @@
 <body class="bg-slate-50 text-slate-900 antialiased">
     @php
         $user = auth()->user();
+
+        $coreNav = $user ? array_values(array_filter([
+            ['label' => 'Dashboard', 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
+            $user->hasPermission('loans.view') ? ['label' => 'Transactions', 'soon' => true] : null,
+            $user->hasPermission('reports.view') ? ['label' => 'Printable Reports', 'soon' => true] : null,
+        ])) : [];
+
+        $maintenanceNav = $user ? array_values(array_filter([
+            $user->hasPermission('books.view') ? ['label' => 'Books & Copies', 'href' => route('books.index'), 'active' => request()->routeIs('books.*')] : null,
+            $user->hasPermission('books.view') ? ['label' => 'Accession Inquiry', 'href' => route('copies.index'), 'active' => request()->routeIs('copies.*')] : null,
+            $user->hasPermission('lookups.manage') ? ['label' => 'Categories', 'href' => route('categories.index'), 'active' => request()->routeIs('categories.*')] : null,
+            $user->hasPermission('lookups.manage') ? ['label' => 'Authors', 'href' => route('authors.index'), 'active' => request()->routeIs('authors.*')] : null,
+            $user->hasPermission('lookups.manage') ? ['label' => 'Publishers', 'href' => route('publishers.index'), 'active' => request()->routeIs('publishers.*')] : null,
+            $user->hasPermission('borrowers.view') ? ['label' => 'Borrowers', 'href' => route('borrowers.index'), 'active' => request()->routeIs('borrowers.*')] : null,
+        ])) : [];
+
+        $adminNav = $user ? array_values(array_filter([
+            $user->hasPermission('users.manage')
+                ? ['label' => 'Users', 'href' => route('users.index'), 'active' => request()->routeIs('users.*')]
+                : null,
+            ($user->hasPermission('settings.manage') || $user->hasPermission('audit_logs.view') || $user->hasPermission('backups.manage'))
+                ? ['label' => 'System Utilities', 'soon' => true]
+                : null,
+        ])) : [];
+
+        $adminNav = $user ? array_values(array_filter([
+    $user->hasPermission('users.manage')
+        ? ['label' => 'Users', 'href' => route('users.index'), 'active' => request()->routeIs('users.*')]
+        : null,
+    $user->hasPermission('roles.manage')
+        ? ['label' => 'Roles & Permissions', 'href' => route('roles.index'), 'active' => request()->routeIs('roles.*')]
+        : null,
+    ($user->hasPermission('settings.manage') || $user->hasPermission('audit_logs.view') || $user->hasPermission('backups.manage'))
+        ? ['label' => 'System Utilities', 'soon' => true]
+        : null,
+])) : [];
+
     @endphp
 
     <div class="min-h-screen flex">
@@ -26,120 +63,42 @@
             </div>
 
             <nav class="flex-1 p-4 space-y-5 text-sm overflow-y-auto">
-                <div>
-                    <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Core Modules
-                    </p>
-                    <div class="space-y-1">
-                        <a href="{{ route('dashboard') }}"
-                           class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('dashboard') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
-                            <span>Dashboard</span>
-                        </a>
-
-                        @if($user->hasPermission('loans.view'))
-                            <span class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-400 cursor-default">
-                                <span>Transactions</span>
-                                <span class="text-[10px] uppercase tracking-wide">Soon</span>
-                            </span>
-                        @endif
-
-                        @if($user->hasPermission('reports.view'))
-                            <span class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-400 cursor-default">
-                                <span>Printable Reports</span>
-                                <span class="text-[10px] uppercase tracking-wide">Soon</span>
-                            </span>
-                        @endif
-                    </div>
-                </div>
-
-                @if($user->hasPermission('lookups.manage') || $user->hasPermission('books.view') || $user->hasPermission('borrowers.view'))
-                    <div>
-                        <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                            File Maintenance
-                        </p>
-                        <div class="space-y-1">
-                            @if($user->hasPermission('books.view'))
-                                <a href="{{ route('books.index') }}"
-                                class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('books.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
-                                    <span>Books &amp; Copies</span>
-                                </a>
-                                <a href="{{ route('copies.index') }}"
-                                class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('copies.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
-                                    <span>Accession Inquiry</span>
-                                </a>
-                            @endif
-
-                            @if($user->hasPermission('lookups.manage'))
-                                <a href="{{ route('categories.index') }}"
-                                   class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('categories.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
-                                    <span>Categories</span>
-                                </a>
-                                <a href="{{ route('authors.index') }}"
-                                   class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('authors.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
-                                    <span>Authors</span>
-                                </a>
-                                <a href="{{ route('publishers.index') }}"
-                                   class="flex items-center justify-between px-3 py-2 rounded-lg font-medium {{ request()->routeIs('publishers.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}">
-                                    <span>Publishers</span>
-                                </a>
-                            @endif
-
-                            @if($user->hasPermission('borrowers.view'))
-                                <span class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-400 cursor-default">
-                                    <span>Borrowers</span>
-                                    <span class="text-[10px] uppercase tracking-wide">Soon</span>
-                                </span>
-                            @endif
-                        </div>
-                    </div>
-                @endif
-
-                @if($user->hasPermission('settings.manage') || $user->hasPermission('users.manage') || $user->hasPermission('audit_logs.view'))
-                    <div>
-                        <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                            Administration
-                        </p>
-                        <span class="flex items-center justify-between px-3 py-2 rounded-lg text-slate-400 cursor-default">
-                            <span>System Utilities</span>
-                            <span class="text-[10px] uppercase tracking-wide">Soon</span>
-                        </span>
-                    </div>
-                @endif
+                @include('layouts.sidebar-group', ['title' => 'Core Modules', 'items' => $coreNav])
+                @include('layouts.sidebar-group', ['title' => 'File Maintenance', 'items' => $maintenanceNav])
+                @include('layouts.sidebar-group', ['title' => 'Administration', 'items' => $adminNav])
             </nav>
 
-            <div class="p-4 border-t border-slate-100 space-y-2">
-                <div class="px-2">
-                    <p class="text-sm font-medium text-slate-900 truncate">{{ $user->name }}</p>
-                    <p class="text-xs text-slate-500 truncate">{{ $user->role?->name }} &middot; {{ $user->username }}</p>
+            @if($user)
+                <div class="p-4 border-t border-slate-100 space-y-2">
+                    <div class="px-2">
+                        <p class="text-sm font-medium text-slate-900 truncate">{{ $user->name }}</p>
+                        <p class="text-xs text-slate-500 truncate">{{ $user->role?->name }} &middot; {{ $user->username }}</p>
+                    </div>
+
+                    <a href="{{ route('password.change') }}"
+                       class="block w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100">
+                        Change Password
+                    </a>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit"
+                                class="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer">
+                            Sign Out
+                        </button>
+                    </form>
                 </div>
-
-                <a href="{{ route('password.change') }}"
-                   class="block w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100">
-                    Change Password
-                </a>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit"
-                            class="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer">
-                        Sign Out
-                    </button>
-                </form>
-            </div>
+            @endif
         </aside>
 
         <main class="flex-1 min-w-0 p-6 lg:p-8">
-            @if(session('status'))
-                <div class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                    {{ session('status') }}
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                    {{ session('error') }}
-                </div>
-            @endif
+            @foreach(['status' => 'border-emerald-200 bg-emerald-50 text-emerald-800', 'error' => 'border-rose-200 bg-rose-50 text-rose-700'] as $key => $classes)
+                @if(session($key))
+                    <div class="mb-5 rounded-lg border px-4 py-3 text-sm {{ $classes }}">
+                        {{ session($key) }}
+                    </div>
+                @endif
+            @endforeach
 
             @yield('content')
         </main>

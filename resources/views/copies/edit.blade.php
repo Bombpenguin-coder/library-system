@@ -7,7 +7,9 @@
         <a href="{{ route('books.show', $copy->book_id) }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">
             &larr; Back to {{ $copy->book?->title ?? 'Book Details' }}
         </a>
-        <h1 class="mt-2 text-2xl font-semibold text-slate-900">Edit Copy: <span class="font-mono">{{ $copy->accession_number }}</span></h1>
+        <h1 class="mt-2 text-2xl font-semibold text-slate-900">
+            Edit Copy: <span class="font-mono">{{ $copy->accession_number }}</span>
+        </h1>
 
         @if($isBorrowed)
             <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -106,12 +108,17 @@
                 </div>
 
                 <div class="sm:col-span-2 flex items-center gap-3 pt-2">
-                    <button type="submit" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 cursor-pointer">
-                        Save Changes
-                    </button>
-                    <a href="{{ route('books.show', $copy->book_id) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">
-                        Cancel
-                    </a>
+                    @include('layouts.btn', [
+                        'label' => 'Save Changes',
+                        'type' => 'submit',
+                        'variant' => 'primary',
+                        'class' => 'px-5',
+                    ])
+                    @include('layouts.btn', [
+                        'label' => 'Cancel',
+                        'href' => route('books.show', $copy->book_id),
+                        'variant' => 'secondary',
+                    ])
                 </div>
             </form>
         </div>

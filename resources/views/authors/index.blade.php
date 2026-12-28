@@ -42,36 +42,21 @@
                 </div>
 
                 <div class="flex items-end">
-                    <button type="submit"
-                            class="w-full sm:w-auto rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 transition cursor-pointer">
-                        Add Author
-                    </button>
+                    @include('layouts.btn', ['label' => 'Add Author', 'type' => 'submit', 'variant' => 'primary'])
                 </div>
             </form>
         </div>
     @endunless
 
     <div class="rounded-xl bg-white border border-slate-200 overflow-hidden">
-        <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <form method="GET" action="{{ route('authors.index') }}" class="flex gap-2 flex-1 max-w-md">
-                @if($archived)
-                    <input type="hidden" name="archived" value="1">
-                @endif
-                <input type="text" name="q" value="{{ $search }}" placeholder="Search author name..."
-                       class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none">
-                <button type="submit" class="rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-4 py-1.5 cursor-pointer">
-                    Filter
-                </button>
-                @if($search !== '')
-                    <a href="{{ route('authors.index', $archived ? ['archived' => 1] : []) }}"
-                       class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 flex items-center">
-                        Clear
-                    </a>
-                @endif
-            </form>
-
-            <span class="text-xs text-slate-500">{{ $authors->total() }} {{ $archived ? 'archived' : 'active' }}</span>
-        </div>
+        @include('layouts.lookup-index-toolbar', [
+            'action' => route('authors.index'),
+            'routeName' => 'authors.index',
+            'archived' => $archived,
+            'search' => $search,
+            'placeholder' => 'Search author name...',
+            'total' => $authors->total(),
+        ])
 
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">

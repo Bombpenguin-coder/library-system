@@ -4,9 +4,11 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\BookCopyController;
+use App\Http\Controllers\BorrowerController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PublisherController;
+use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -46,6 +48,12 @@ Route::middleware('auth')->group(function () {
             Route::patch('publishers/{id}/restore', [PublisherController::class, 'restore'])->name('publishers.restore');
         });
 
+        Route::middleware('permission:roles.manage')->group(function () {
+    Route::get('roles', [RoleManagementController::class, 'index'])->name('roles.index');
+    Route::post('roles', [RoleManagementController::class, 'store'])->name('roles.store');
+    Route::put('roles/{role}', [RoleManagementController::class, 'update'])->name('roles.update');
+});
+
         // Static /books/create MUST be registered before wildcard /books/{book}
         Route::middleware('permission:books.manage')->group(function () {
             Route::get('books/create', [BookController::class, 'create'])->name('books.create');
@@ -68,6 +76,26 @@ Route::middleware('auth')->group(function () {
             Route::put('copies/{copy}', [BookCopyController::class, 'update'])->name('copies.update');
             Route::delete('copies/{copy}', [BookCopyController::class, 'destroy'])->name('copies.destroy');
             Route::patch('copies/{id}/restore', [BookCopyController::class, 'restore'])->name('copies.restore');
+        });
+
+        Route::middleware('permission:borrowers.view')->group(function () {
+            Route::get('borrowers', [BorrowerController::class, 'index'])->name('borrowers.index');
+        });
+
+        Route::middleware('permission:borrowers.manage')->group(function () {
+            Route::get('borrowers/create', [BorrowerController::class, 'create'])->name('borrowers.create');
+            Route::post('borrowers', [BorrowerController::class, 'store'])->name('borrowers.store');
+            Route::get('borrowers/{borrower}/edit', [BorrowerController::class, 'edit'])->name('borrowers.edit');
+            Route::put('borrowers/{borrower}', [BorrowerController::class, 'update'])->name('borrowers.update');
+            Route::delete('borrowers/{borrower}', [BorrowerController::class, 'destroy'])->name('borrowers.destroy');
+            Route::patch('borrowers/{id}/restore', [BorrowerController::class, 'restore'])->name('borrowers.restore');
+        });
+
+        Route::middleware('permission:users.manage')->group(function () {
+            Route::resource('users', UserManagementController::class)
+                ->except(['show'])
+                ->parameters(['users' => 'user']);
+            Route::patch('users/{id}/restore', [UserManagementController::class, 'restore'])->name('users.restore');
         });
     });
 });
