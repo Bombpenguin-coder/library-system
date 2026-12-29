@@ -70,13 +70,8 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($copies as $copy)
                         @php
-                            $badge = match($copy->status) {
-                                'available' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                'borrowed' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                                'for_repair', 'damaged' => 'bg-amber-50 text-amber-800 border-amber-200',
-                                'lost', 'retired' => 'bg-rose-50 text-rose-700 border-rose-200',
-                                default => 'bg-slate-100 text-slate-600 border-slate-200',
-                            };
+                            $statusKey = $copy->status === 'for_repair' ? 'damaged' : $copy->status;
+                            $statusLabel = str_replace('_', ' ', ucfirst($copy->status));
                         @endphp
                         <tr>
                             <td class="px-5 py-3 font-mono text-xs">
@@ -99,9 +94,10 @@
                             </td>
                             <td class="px-5 py-3 text-slate-600">{{ $copy->shelf_location ?: '—' }}</td>
                             <td class="px-5 py-3">
-                                <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium {{ $badge }}">
-                                    {{ str_replace('_', ' ', ucfirst($copy->status)) }}
-                                </span>
+                                @include('layouts.status-badge', [
+                                    'status' => $statusKey,
+                                    'label' => $statusLabel,
+                                ])
                             </td>
                             <td class="px-5 py-3 text-xs text-slate-600">
                                 @if($copy->activeLoanItem)
@@ -120,14 +116,20 @@
                                         <form method="POST" action="{{ route('copies.restore', $copy->id) }}" class="inline">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="text-xs font-medium text-emerald-700 hover:text-emerald-900 cursor-pointer">
-                                                Restore
-                                            </button>
+                                            @include('layouts.tooltip', [
+                                                'text' => 'Restore copy to catalog',
+                                                'slot' => new \Illuminate\Support\HtmlString(
+                                                    '<button type="submit" class="text-xs font-medium text-emerald-700 hover:text-emerald-900 cursor-pointer">Restore</button>'
+                                                ),
+                                            ])
                                         </form>
                                     @else
-                                        <a href="{{ route('copies.edit', $copy) }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">
-                                            Edit
-                                        </a>
+                                        @include('layouts.tooltip', [
+                                            'text' => 'Edit copy details & status',
+                                            'slot' => new \Illuminate\Support\HtmlString(
+                                                '<a href="' . e(route('copies.edit', $copy)) . '" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Edit</a>'
+                                            ),
+                                        ])
                                     @endif
                                 @endif
                             </td>

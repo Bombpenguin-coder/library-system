@@ -60,7 +60,33 @@ class CategoryController extends Controller
 
     public function edit(Category $category): View
     {
-        return view('categories.edit', compact('category'));
+        return view('layouts.lookup-edit', [
+            'title' => 'Edit Category',
+            'heading' => 'Edit Category',
+            'backLabel' => 'Back to Categories',
+            'backRoute' => route('categories.index'),
+            'action' => route('categories.update', $category),
+            'fields' => [
+                [
+                    'name' => 'name',
+                    'label' => 'Category Name',
+                    'value' => $category->name,
+                    'required' => true,
+                ],
+                [
+                    'name' => 'lc_class_prefix',
+                    'label' => 'LC Class Prefix',
+                    'value' => $category->lc_class_prefix,
+                ],
+                [
+                    'name' => 'description',
+                    'label' => 'Description',
+                    'type' => 'textarea',
+                    'rows' => 3,
+                    'value' => $category->description,
+                ],
+            ],
+        ]);
     }
 
     public function update(Request $request, Category $category): RedirectResponse

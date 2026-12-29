@@ -57,9 +57,28 @@ class PublisherController extends Controller
             ->with('status', "Publisher \"{$publisher->name}\" added.");
     }
 
-    public function edit(Publisher $publisher): View
+   public function edit(Publisher $publisher): View
     {
-        return view('publishers.edit', compact('publisher'));
+        return view('layouts.lookup-edit', [
+            'title' => 'Edit Publisher',
+            'heading' => 'Edit Publisher',
+            'backLabel' => 'Back to Publishers',
+            'backRoute' => route('publishers.index'),
+            'action' => route('publishers.update', $publisher),
+            'fields' => [
+                [
+                    'name' => 'name',
+                    'label' => 'Publisher Name',
+                    'value' => $publisher->name,
+                    'required' => true,
+                ],
+                [
+                    'name' => 'city',
+                    'label' => 'City',
+                    'value' => $publisher->city,
+                ],
+            ],
+        ]);
     }
 
     public function update(Request $request, Publisher $publisher): RedirectResponse

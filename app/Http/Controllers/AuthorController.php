@@ -47,9 +47,23 @@ class AuthorController extends Controller
             ->with('status', "Author \"{$author->full_name}\" added.");
     }
 
-    public function edit(Author $author): View
+   public function edit(Author $author): View
     {
-        return view('authors.edit', compact('author'));
+        return view('layouts.lookup-edit', [
+            'title' => 'Edit Author',
+            'heading' => 'Edit Author',
+            'backLabel' => 'Back to Authors',
+            'backRoute' => route('authors.index'),
+            'action' => route('authors.update', $author),
+            'fields' => [
+                [
+                    'name' => 'full_name',
+                    'label' => 'Full Name',
+                    'value' => $author->full_name,
+                    'required' => true,
+                ],
+            ],
+        ]);
     }
 
     public function update(Request $request, Author $author): RedirectResponse
