@@ -12,6 +12,10 @@ use App\Http\Controllers\RoleManagementController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\SystemUtilityController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\AcquisitionController;
 
 Route::get('/', function () {
     return auth()->check()
@@ -34,10 +38,35 @@ Route::middleware('auth')->group(function () {
             ->name('password.change');
         Route::put('/change-password', [AuthController::class, 'updatePassword'])
             ->name('password.update');
+            
+            Route::middleware('permission:settings.manage,audit_logs.view')->group(function () {
+    Route::get('system-utilities', [SystemUtilityController::class, 'index'])
+        ->name('system-utilities.index');
+});
+
+Route::middleware('permission:settings.manage')->group(function () {
+    Route::put('system-utilities/settings', [SystemUtilityController::class, 'updateSettings'])
+        ->name('system-utilities.settings.update');
+});
+
+Route::get('/reports', [ReportController::class, 'index'])
+    ->middleware('permission:reports.view')
+    ->name('reports.index');
 
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->middleware('permission:dashboard.view')
             ->name('dashboard');
+
+            Route::middleware('permission:books.manage')->group(function () {
+    Route::get('acquisitions', [AcquisitionController::class, 'index'])->name('acquisitions.index');
+    Route::post('acquisitions', [AcquisitionController::class, 'store'])->name('acquisitions.store');
+    Route::delete('acquisitions/{acquisition}', [AcquisitionController::class, 'destroy'])->name('acquisitions.destroy');
+});
+
+            Route::middleware('permission:lookups.manage')->group(function () {
+    Route::resource('suppliers', SupplierController::class)->except(['create', 'show']);
+    Route::patch('suppliers/{id}/restore', [SupplierController::class, 'restore'])->name('suppliers.restore');
+});
 
         Route::middleware('permission:lookups.manage')->group(function () {
             Route::resource('categories', CategoryController::class)->except(['create', 'show']);

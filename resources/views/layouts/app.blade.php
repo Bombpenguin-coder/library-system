@@ -10,44 +10,56 @@
     @php
         $user = auth()->user();
 
+        if ($user) {
+            $user->loadMissing('role');
+        }
+
+        $navItem = function (string $label, string $routeName, string $pattern, array $permissions, bool $requireAll = false) use ($user): ?array {
+            if (! $user) {
+                return null;
+            }
+
+            $allowed = $requireAll
+                ? collect($permissions)->every(fn (string $p) => $user->hasPermission($p))
+                : collect($permissions)->some(fn (string $p) => $user->hasPermission($p));
+
+            if (! $allowed) {
+                return null;
+            }
+
+            return [
+                'label' => $label,
+                'href' => route($routeName),
+                'active' => request()->routeIs($pattern),
+            ];
+        };
+
         $coreNav = $user ? array_values(array_filter([
             ['label' => 'Dashboard', 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
-            $user->hasPermission('loans.view')
-            ? ['label' => 'Transactions', 'href' => route('transactions.index'), 'active' => request()->routeIs('transactions.*')]
-            : null,
-            $user->hasPermission('reports.view') ? ['label' => 'Printable Reports', 'soon' => true] : null,
+            $navItem('Transactions', 'transactions.index', 'transactions.*', ['loans.view']),
+            $navItem('Reports', 'reports.index', 'reports.*', ['reports.view']),
         ])) : [];
 
         $maintenanceNav = $user ? array_values(array_filter([
-            $user->hasPermission('books.view') ? ['label' => 'Books & Copies', 'href' => route('books.index'), 'active' => request()->routeIs('books.*')] : null,
-            $user->hasPermission('books.view') ? ['label' => 'Accession Inquiry', 'href' => route('copies.index'), 'active' => request()->routeIs('copies.*')] : null,
-            $user->hasPermission('lookups.manage') ? ['label' => 'Categories', 'href' => route('categories.index'), 'active' => request()->routeIs('categories.*')] : null,
-            $user->hasPermission('lookups.manage') ? ['label' => 'Authors', 'href' => route('authors.index'), 'active' => request()->routeIs('authors.*')] : null,
-            $user->hasPermission('lookups.manage') ? ['label' => 'Publishers', 'href' => route('publishers.index'), 'active' => request()->routeIs('publishers.*')] : null,
-            $user->hasPermission('borrowers.view') ? ['label' => 'Borrowers', 'href' => route('borrowers.index'), 'active' => request()->routeIs('borrowers.*')] : null,
+            $navItem('Books & Copies', 'books.index', 'books.*', ['books.view']),
+            $navItem('Accession Inquiry', 'copies.index', 'copies.*', ['books.view']),
+            $navItem('Categories', 'categories.index', 'categories.*', ['lookups.manage']),
+            $navItem('Authors', 'authors.index', 'authors.*', ['lookups.manage']),
+            $navItem('Publishers', 'publishers.index', 'publishers.*', ['lookups.manage']),
+            $navItem('Borrowers', 'borrowers.index', 'borrowers.*', ['borrowers.view']),
+            $navItem('Suppliers', 'suppliers.index', 'suppliers.*', ['lookups.manage']),
+            $navItem('Acquisitions', 'acquisitions.index', 'acquisitions.*', ['books.manage']),
         ])) : [];
 
         $adminNav = $user ? array_values(array_filter([
-            $user->hasPermission('users.manage')
-                ? ['label' => 'Users', 'href' => route('users.index'), 'active' => request()->routeIs('users.*')]
-                : null,
-            ($user->hasPermission('settings.manage') || $user->hasPermission('audit_logs.view') || $user->hasPermission('backups.manage'))
-                ? ['label' => 'System Utilities', 'soon' => true]
-                : null,
+            $navItem('Users', 'users.index', 'users.*', ['users.manage']),
+            $navItem('Roles & Permissions', 'roles.index', 'roles.*', ['roles.manage']),
+            $navItem('System Utilities', 'system-utilities.index', 'system-utilities.*', [
+                'settings.manage',
+                'audit_logs.view',
+                'backups.manage',
+            ]),
         ])) : [];
-
-        $adminNav = $user ? array_values(array_filter([
-    $user->hasPermission('users.manage')
-        ? ['label' => 'Users', 'href' => route('users.index'), 'active' => request()->routeIs('users.*')]
-        : null,
-    $user->hasPermission('roles.manage')
-        ? ['label' => 'Roles & Permissions', 'href' => route('roles.index'), 'active' => request()->routeIs('roles.*')]
-        : null,
-    ($user->hasPermission('settings.manage') || $user->hasPermission('audit_logs.view') || $user->hasPermission('backups.manage'))
-        ? ['label' => 'System Utilities', 'soon' => true]
-        : null,
-])) : [];
-
     @endphp
 
     <div class="min-h-screen flex">
