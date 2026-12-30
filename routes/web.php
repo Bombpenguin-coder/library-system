@@ -11,6 +11,7 @@ use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\RoleManagementController;
 use App\Http\Controllers\UserManagementController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TransactionController;
 
 Route::get('/', function () {
     return auth()->check()
@@ -97,6 +98,19 @@ Route::middleware('auth')->group(function () {
                 ->except(['show'])
                 ->parameters(['users' => 'user']);
             Route::patch('users/{id}/restore', [UserManagementController::class, 'restore'])->name('users.restore');
+        });
+
+        Route::middleware(['auth'])->prefix('transactions')->name('transactions.')->group(function () {
+            Route::get('/', [TransactionController::class, 'index'])->name('index');
+            Route::get('/borrow', [TransactionController::class, 'create'])->name('create');
+            Route::post('/borrow', [TransactionController::class, 'store'])->name('store');
+            Route::get('/{loan}', [TransactionController::class, 'show'])->name('show');
+
+            Route::post('/items/{loanItem}/return', [TransactionController::class, 'returnItem'])->name('items.return');
+            Route::post('/items/{loanItem}/renew', [TransactionController::class, 'renewItem'])->name('items.renew');
+
+            Route::post('/fines/{fine}/pay', [TransactionController::class, 'payFine'])->name('fines.pay');
+            Route::post('/fines/{fine}/waive', [TransactionController::class, 'waiveFine'])->name('fines.waive');
         });
     });
 });

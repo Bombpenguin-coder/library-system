@@ -12,7 +12,9 @@
 
         $coreNav = $user ? array_values(array_filter([
             ['label' => 'Dashboard', 'href' => route('dashboard'), 'active' => request()->routeIs('dashboard')],
-            $user->hasPermission('loans.view') ? ['label' => 'Transactions', 'soon' => true] : null,
+            $user->hasPermission('loans.view')
+            ? ['label' => 'Transactions', 'href' => route('transactions.index'), 'active' => request()->routeIs('transactions.*')]
+            : null,
             $user->hasPermission('reports.view') ? ['label' => 'Printable Reports', 'soon' => true] : null,
         ])) : [];
 
